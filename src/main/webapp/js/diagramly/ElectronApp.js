@@ -935,12 +935,45 @@ mxStencilRegistry.allowEval = false;
 			this.loadArgs(argsObj)
 		})
 
+		var editorUi = this;
+
+		// Headless CLI / IPC VSDX export: load XML into this window, then return base64
+		electron.registerMsgListener('export-vsdx', (argsObj) =>
+		{
+			var file = new LocalFile(editorUi, argsObj.xml, '');
+			editorUi.fileLoaded(file);
+
+			try
+			{
+				editorUi.saveData = function(filename, format, data, mimeType, base64Encoded)
+				{
+					electron.sendMessage('export-vsdx-finished', data);
+				};
+
+				if (typeof VsdxExport === 'undefined' ||
+					!new VsdxExport(editorUi).exportCurrentDiagrams())
+				{
+					electron.sendMessage('export-vsdx-finished', null);
+				}
+			}
+			catch (e)
+			{
+				electron.sendMessage('export-vsdx-finished', null);
+			}
+		});
+
 		//We do some async stuff during app loading so we need to know exactly when loading is finished (it is not when onload is finished)
 		electron.sendMessage('app-load-finished', null);
 
 		//Change offline translation
 		mxResources.parse('notInOffline=' + mxResources.get('notInDesktop'));
 	}
+
+	// Desktop always allows VSDX export (web/public builds gate this elsewhere)
+	EditorUi.prototype.vsdxExportEnabled = function()
+	{
+		return typeof VsdxExport !== 'undefined';
+	};
 	
 	App.prototype.loadArgs = function(argsObj)
 	{

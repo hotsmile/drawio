@@ -318,25 +318,33 @@ else
                     {
                         mxscript('js/diagramly/ElectronApp.js', function()
                         {
-                            mxscript('js/extensions.min.js', function()
+                            // VSDX export sources (removed from public extensions.min.js).
+                            // Canvas adapter must load before VsdxExport.
+                            mxscript('js/diagramly/vsdx/mxVsdxCanvas2D.js', function()
                             {
-                                mxscript('js/stencils.min.js', function()
+                                mxscript('js/diagramly/vsdx/VsdxExport.js', function()
                                 {
-                                    mxscript('js/shapes-14-6-5.min.js', function()
+                                    mxscript('js/extensions.min.js', function()
                                     {
-                                        // ELK and Mermaid engines for the layout menu
-                                        // and Mermaid file import. Loaded eagerly here
-                                        // because the desktop is offline, which disables
-                                        // the on-demand loader in EditorUi.loadMermaid.
-                                        // ELK must precede Mermaid so that window.ELK is
-                                        // published before the Mermaid bundle binds to it.
-                                        mxscript('js/elk/drawio-elk.min.js', function()
+                                        mxscript('js/stencils.min.js', function()
                                         {
-                                            mxscript('js/mermaid/drawio-mermaid.min.js', function()
+                                            mxscript('js/shapes-14-6-5.min.js', function()
                                             {
-                                                mxscript('js/plantuml/drawio-plantuml.min.js', function()
+                                                // ELK and Mermaid engines for the layout menu
+                                                // and Mermaid file import. Loaded eagerly here
+                                                // because the desktop is offline, which disables
+                                                // the on-demand loader in EditorUi.loadMermaid.
+                                                // ELK must precede Mermaid so that window.ELK is
+                                                // published before the Mermaid bundle binds to it.
+                                                mxscript('js/elk/drawio-elk.min.js', function()
                                                 {
-                                                    mxscript('js/PostConfig.js');
+                                                    mxscript('js/mermaid/drawio-mermaid.min.js', function()
+                                                    {
+                                                        mxscript('js/plantuml/drawio-plantuml.min.js', function()
+                                                        {
+                                                            mxscript('js/PostConfig.js');
+                                                        });
+                                                    });
                                                 });
                                             });
                                         });
